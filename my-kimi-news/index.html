@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimi Interface - Agent Swarm Mode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #ffffff;
+        }
+        
+        /* 自定义滚动条 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.1);
+            border-radius: 20px;
+        }
+        
+        /* 侧边栏选中态的黑色竖条 */
+        .nav-active {
+            background-color: rgba(0,0,0,0.05);
+            position: relative;
+        }
+        .nav-active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 20px;
+            width: 3px;
+            background-color: #1a1a1a;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 输入框聚焦时的发光效果 */
+        .glow-focus {
+            transition: all 0.3s ease;
+        }
+        .glow-focus:focus-within {
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05);
+            transform: translateY(-2px);
+        }
+        
+        /* KIMI 大标题的字符间距 */
+        .kimi-title {
+            letter-spacing: 0.05em;
+            font-weight: 700;
+        }
+        
+        /* 左侧边栏的微妙内阴影 */
+        .sidebar-shadow {
+            box-shadow: inset -1px 0 0 rgba(0,0,0,0.05);
+        }
+
+        /* 热点标签样式 */
+        .hot-tag {
+            font-size: 9px;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+        .hot-tag.ai { background: #fef3c7; color: #d97706; }
+        .hot-tag.github { background: #dbeafe; color: #2563eb; }
+        .hot-tag.news { background: #fce7f3; color: #db2777; }
+
+        /* 历史项悬停效果 */
+        .history-item {
+            transition: all 0.2s ease;
+        }
+        .history-item:hover {
+            background-color: rgba(0,0,0,0.04);
+        }
+
+        /* Agent Swarm 激活状态 */
+        .agent-swarm-active {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body class="h-screen w-full overflow-hidden flex">
+
+    <!-- 左侧边栏 -->
+    <aside class="w-[280px] h-full bg-[#f9f9f9] flex flex-col sidebar-shadow flex-shrink-0">
+        <!-- Logo -->
+        <div class="p-4 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer hover:opacity-80 transition">
+                <div class="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white font-bold text-lg">K</div>
+            </div>
+            <div class="flex items-center gap-2 text-gray-400">
+                <button class="hover:text-gray-600 transition"><i class="fa-solid fa-clone"></i></button>
+            </div>
+        </div>
+
+        <!-- New Chat 按钮 -->
+        <div class="px-3 mb-2">
+            <button class="w-full flex items-center justify-between bg-white hover:bg-gray-100 border border-gray-200 rounded-xl px-3 py-2.5 transition group shadow-sm">
+                <div class="flex items-center gap-2 text-gray-700 font-medium text-sm">
+                    <i class="fa-regular fa-circle-right text-gray-500"></i>
+                    <span>New Chat</span>
+                </div>
+                <div class="flex items-center gap-1 text-xs text-gray-400">
+                    <span>⌘</span>
+                    <span>K</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- 导航菜单 -->
+        <nav class="flex-1 overflow-y-auto custom-scrollbar px-2 space-y-0.5">
+            <!-- Websites -->
+            <div class="nav-item nav-active rounded-lg cursor-pointer">
+                <div class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-800">
+                    <i class="fa-solid fa-globe text-gray-500 w-4"></i>
+                    <span>Websites</span>
+                </div>
+            </div>
+
+            <!-- Docs -->
+            <div class="nav-item hover:bg-black/5 rounded-lg cursor-pointer transition">
+                <div class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700">
+                    <i class="fa-regular fa-file-lines text-gray-500 w-4"></i>
+                    <span>Docs</span>
+                </div>
+            </div>
+
+            <!-- Slides -->
+            <div class="nav-item hover:bg-black/5 rounded-lg cursor-pointer transition">
+                <div class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700">
+                    <i class="fa-solid fa-play text-gray-500 w-4 text-xs"></i>
+                    <span>Slides</span>
+                </div>
+            </div>
+
+            <!-- Sheets -->
+            <div class="nav-item hover:bg-black/5 rounded-lg cursor-pointer transition">
+                <div class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700">
+                    <i class="fa-solid fa-table-cells text-gray-500 w-4"></i>
+                    <span>Sheets</span>
+                </div>
+            </div>
+
+            <!-- Deep Research -->
+            <div class="nav-item hover:bg-black/5 rounded-lg cursor-pointer transition">
+                <div class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700">
+                    <i class="fa-solid fa-microscope text-gray-500 w-4"></i>
+                    <span>Deep Research</span>
+                </div>
+            </div>
+
+            <!-- Kimi Code -->
+            <div class="nav-item hover:bg-black/5 rounded-lg cursor-pointer transition group">
+                <div class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700 justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-code text-gray-500 w-4"></i>
+                        <span>Kimi Code</span>
+                    </div>
+                    <span class="bg-blue-100 text-blue-600 text-[10px] px-1.5 py-0.5 rounded font-semibold">3x Boost</span>
+                </div>
+            </div>
+
+            <!-- Agent Swarm (激活状态) -->
+            <div class="nav-item bg-blue-50 rounded-lg cursor-pointer transition agent-swarm-active border border-blue-200">
+                <div class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-blue-700 justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-network-wired text-blue-600 w-4"></i>
+                        <span>Agent Swarm</span>
+                    </div>
+                    <span class="bg-blue-600 text-white text-[9px] px-1.5 py-0.5 rounded font-bold animate-pulse">ON</span>
+                </div>
+            </div>
+
+            <!-- Chat History 头部 -->
+            <div class="pt-4 pb-2 px-3 flex items-center justify-between text-gray-700 cursor-pointer hover:text-gray-900">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-bolt text-yellow-500 w-4"></i>
+                    <span class="text-sm font-semibold">实时热点 (Agent Swarm)</span>
+                </div>
+                <span class="text-[10px] text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">10 Agents</span>
+            </div>
+
+            <!-- AI圈动态热点 -->
+            <div class="px-2 py-1">
+                <div class="text-[10px] text-gray-400 uppercase tracking-wider px-2 mb-1 font-semibold">AI 圈重磅动态</div>
+                
+                <a href="https://www.huaweicloud.com/" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag ai">AI</span>
+                        <span class="truncate ml-1">华为云发布"行业AI梦工厂"医疗专区</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+
+                <a href="https://finance.sina.com.cn/" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag ai">AI</span>
+                        <span class="truncate ml-1">英伟达斥资200亿美金收购Groq</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+
+                <a href="https://openclaw.com/" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag ai">AI</span>
+                        <span class="truncate ml-1">OpenClaw AI论坛150万Agent注册</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+
+                <a href="https://www.apple.com/" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag news">NEWS</span>
+                        <span class="truncate ml-1">苹果AI团队再现离职潮</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+
+                <a href="https://www.spacex.com/" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag news">NEWS</span>
+                        <span class="truncate ml-1">SpaceX拟与xAI合并</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+            </div>
+
+            <!-- GitHub趋势 -->
+            <div class="px-2 py-1 mt-2">
+                <div class="text-[10px] text-gray-400 uppercase tracking-wider px-2 mb-1 font-semibold">GitHub 今日趋势</div>
+                
+                <a href="https://github.com/openclaw/openclaw" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag github">#1</span>
+                        <span class="truncate ml-1">openclaw/openclaw ⭐132.5k</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+
+                <a href="https://github.com/anthropics/skills" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag github">#2</span>
+                        <span class="truncate ml-1">anthropics/skills ⭐59.6k</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+
+                <a href="https://github.com/ChromeDevTools/chrome-devtools-mcp" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag github">#3</span>
+                        <span class="truncate ml-1">ChromeDevTools MCP ⭐20k</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+
+                <a href="https://github.com/bytedance/UI-TARS-desktop" target="_blank" class="history-item block rounded-lg cursor-pointer group relative pr-2 mb-0.5">
+                    <div class="pl-2 pr-6 py-2 text-sm text-gray-700 truncate flex items-center">
+                        <span class="hot-tag github">HOT</span>
+                        <span class="truncate ml-1">bytedance/UI-TARS-desktop ⭐22k</span>
+                    </div>
+                    <i class="fa-solid fa-arrow-up-right-from-square absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-300 group-hover:text-gray-500"></i>
+                </a>
+            </div>
+
+            <!-- 历史记录列表 -->
+            <div class="pt-4 pb-1 px-3 flex items-center justify-between text-gray-700 cursor-pointer hover:text-gray-900">
+                <div class="flex items-center gap-3">
+                    <i class="fa-regular fa-clock text-gray-500 w-4"></i>
+                    <span class="text-sm font-medium">Chat History</span>
+                </div>
+            </div>
+
+            <div id="history-list" class="space-y-0.5">
+                <div class="history-item bg-gray-200/50 rounded-lg cursor-pointer transition group relative pr-2">
+                    <div class="pl-[34px] pr-3 py-2 text-sm text-gray-800 truncate">
+                        kimi现在的模型是什么
+                    </div>
+                    <button class="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600 px-1.5">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile App -->
+        <div class="p-2 border-t border-gray-200/50 mt-auto">
+            <div class="nav-item hover:bg-black/5 rounded-lg cursor-pointer transition">
+                <div class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-700">
+                    <i class="fa-solid fa-mobile-screen text-gray-500 w-4"></i>
+                    <span>Mobile App</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 flex flex-col relative bg-white">
+        <!-- 顶部栏 -->
+        <header class="h-16 flex items-center justify-between px-6 flex-shrink-0">
+            <div class="flex-1"></div>
+            <button class="bg-blue-50 hover:bg-blue-100 text-blue-600 text-sm font-medium px-4 py-1.5 rounded-full transition flex items-center gap-1.5">
+                <i class="fa-solid fa-music text-xs"></i>
+                <span>7-day Trial</span>
+            </button>
+            <div class="w-8"></div>
+        </header>
+
+        <!-- 中间内容 -->
+        <div class="flex-1 flex flex-col items-center justify-center px-4 -mt-20">
+            
+            <!-- KIMI 大标题 -->
+            <h1 class="text-5xl mb-12 text-black kimi-title select-none">KIMI</h1>
+
+            <!-- 输入框容器 -->
+            <div class="w-full max-w-[800px] glow-focus">
+                <div class="bg-white rounded-[24px] shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-gray-100 p-4 relative group">
+                    
+                    <!-- 输入框本体 -->
+                    <textarea 
+                        id="main-input"
+                        class="w-full min-h-[60px] max-h-[200px] bg-transparent border-none outline-none resize-none text-gray-800 placeholder-gray-400 text-base leading-relaxed custom-scrollbar"
+                        placeholder="Throw me a hard one. I'll dig deep"
+                    ></textarea>
+
+                    <!-- 底部工具栏 -->
+                    <div class="flex items-center justify-between mt-3 pt-2">
+                        <!-- 左侧工具 -->
+                        <div class="flex items-center gap-2">
+                            <button class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 transition border border-gray-200">
+                                <i class="fa-solid fa-plus text-sm"></i>
+                            </button>
+                            
+                            <!-- Agent 选择器 -->
+                            <button class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium transition border border-transparent">
+                                <i class="fa-solid fa-robot text-gray-500"></i>
+                                <span>Agent</span>
+                            </button>
+                        </div>
+
+                        <!-- 右侧设置与发送 -->
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-1.5 text-gray-500 text-sm font-medium cursor-pointer hover:text-gray-700 px-2 py-1 rounded-lg hover:bg-gray-50">
+                                <span>K2.5 Thinking</span>
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
+                            
+                            <button id="send-btn" class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center transition cursor-not-allowed">
+                                <i class="fa-solid fa-arrow-up text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快捷功能标签 -->
+                <div class="flex items-center justify-center gap-2 mt-4 flex-wrap">
+                    <button class="px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-medium transition flex items-center gap-1.5 border border-gray-100 shadow-sm">
+                        <i class="fa-solid fa-globe text-gray-400"></i>
+                        Websites
+                    </button>
+                    <button class="px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-medium transition flex items-center gap-1.5 border border-gray-100 shadow-sm">
+                        <i class="fa-regular fa-file-lines text-gray-400"></i>
+                        Docs
+                    </button>
+                    <button class="px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-medium transition flex items-center gap-1.5 border border-gray-100 shadow-sm">
+                        <i class="fa-solid fa-play text-gray-400 text-[10px]"></i>
+                        Slides
+                    </button>
+                    <button class="px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-medium transition flex items-center gap-1.5 border border-gray-100 shadow-sm">
+                        <i class="fa-solid fa-table-cells text-gray-400"></i>
+                        Sheets
+                    </button>
+                    <button class="px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-600 text-xs font-medium transition flex items-center gap-1.5 border border-gray-100 shadow-sm">
+                        <i class="fa-solid fa-microscope text-gray-400"></i>
+                        Deep Research
+                    </button>
+                    <button class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-medium transition flex items-center gap-1.5 border border-blue-200 shadow-sm agent-swarm-active">
+                        <i class="fa-solid fa-network-wired text-blue-500"></i>
+                        Agent Swarm
+                        <span class="bg-blue-600 text-white text-[10px] px-1 rounded font-bold">ON</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Featured Cases 区域 -->
+            <div class="w-full max-w-[800px] mt-12 px-4">
+                <div class="flex items-center justify-between mb-4 text-gray-500 text-sm">
+                    <span>Featured Agent cases</span>
+                    <button class="hover:text-gray-800 transition flex items-center gap-1 text-xs">
+                        More cases <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="aspect-video bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200 p-4 flex flex-col justify-between cursor-pointer hover:shadow-md transition">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-newspaper text-blue-500"></i>
+                            <span class="text-xs font-medium text-blue-700">AI News Digest</span>
+                        </div>
+                        <span class="text-[10px] text-blue-400">10 agents fetching latest</span>
+                    </div>
+                    <div class="aspect-video bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border border-purple-200 p-4 flex flex-col justify-between cursor-pointer hover:shadow-md transition">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-brands fa-github text-purple-500"></i>
+                            <span class="text-xs font-medium text-purple-700">GitHub Trending</span>
+                        </div>
+                        <span class="text-[10px] text-purple-400">Real-time repo tracking</span>
+                    </div>
+                    <div class="aspect-video bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl border border-orange-200 p-4 flex flex-col justify-between cursor-pointer hover:shadow-md transition">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-briefcase text-orange-500"></i>
+                            <span class="text-xs font-medium text-orange-700">Career Insights</span>
+                        </div>
+                        <span class="text-[10px] text-orange-400">Workplace trends analysis</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 右侧悬浮工具 -->
+    <div class="fixed right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+        <button class="w-10 h-10 bg-white rounded-xl shadow-lg border border-gray-100 flex items-center justify-center text-purple-600 hover:scale-110 transition">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </button>
+        <button class="w-10 h-10 bg-white rounded-xl shadow-lg border border-gray-100 flex items-center justify-center text-gray-600 hover:scale-110 transition">
+            <i class="fa-solid fa-language"></i>
+        </button>
+    </div>
+
+    <script>
+        // 简单的交互逻辑
+        const textarea = document.getElementById('main-input');
+        const sendBtn = document.getElementById('send-btn');
+        const historyList = document.getElementById('history-list');
+        
+        // 输入框自动增高
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+            
+            // 发送按钮状态
+            if (this.value.trim().length > 0) {
+                sendBtn.classList.remove('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                sendBtn.classList.add('bg-black', 'text-white', 'hover:bg-gray-800', 'cursor-pointer');
+            } else {
+                sendBtn.classList.add('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                sendBtn.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800', 'cursor-pointer');
+            }
+        });
+
+        // 模拟发送
+        sendBtn.addEventListener('click', function() {
+            if (textarea.value.trim()) {
+                // 添加到历史记录
+                const newItem = document.createElement('div');
+                newItem.className = 'history-item bg-gray-200/50 rounded-lg cursor-pointer transition group relative pr-2 animate-fade-in';
+                newItem.innerHTML = `
+                    <div class="pl-[34px] pr-3 py-2 text-sm text-gray-800 truncate">
+                        ${textarea.value.trim().substring(0, 20)}${textarea.value.length > 20 ? '...' : ''}
+                    </div>
+                    <button class="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600 px-1.5">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                `;
+                historyList.insertBefore(newItem, historyList.firstChild);
+                
+                // 清空输入
+                textarea.value = '';
+                textarea.style.height = 'auto';
+                sendBtn.classList.add('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                sendBtn.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800', 'cursor-pointer');
+            }
+        });
+
+        // 快捷标签切换输入框占位符
+        document.querySelectorAll('.flex-wrap button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const text = this.innerText.trim();
+                const placeholders = {
+                    'Websites': 'Ask Kimi to build websites for you',
+                    'Docs': 'Upload a document to work with or create from scratch',
+                    'Slides': 'Turn your ideas into stunning slides in minutes',
+                    'Sheets': 'Upload a spreadsheet to work with or create from scratch',
+                    'Deep Research': 'Ask Kimi to get an in-depth research report',
+                    'Agent Swarm': 'Coordinate multiple agents for complex tasks'
+                };
+                
+                if (placeholders[text]) {
+                    textarea.placeholder = placeholders[text];
+                    textarea.focus();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
